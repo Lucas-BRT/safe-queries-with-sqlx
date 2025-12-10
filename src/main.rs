@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use sqlx::PgPool;
 
 const DB_URL: &str = "postgres://postgres:postgres@localhost:5432/sqlx";
