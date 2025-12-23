@@ -5,7 +5,7 @@ CREATE TYPE ProductKind AS ENUM ('digital', 'physical');
 CREATE TABLE products (
     id UUID PRIMARY KEY default gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
-    price DECIMAL(10, 2) NOT NULL,
+    price BIGINT NOT NULL,
     description TEXT,
     kind ProductKind NOT NULL
 );

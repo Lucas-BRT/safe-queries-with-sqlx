@@ -24,7 +24,7 @@ enum ProductKind {
 struct Product {
     id: Uuid,
     name: String,
-    price: BigDecimal,
+    price: i64,
     description: Option<String>,
     kind: ProductKind,
 }
