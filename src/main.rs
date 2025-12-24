@@ -3,6 +3,7 @@ use sqlx::{
     PgPool,
     types::{BigDecimal, Uuid},
 };
+use chrono::{DateTime, Utc};
 
 const DB_URL: &str = "postgres://postgres:postgres@localhost:5432/sqlx";
 
@@ -29,32 +30,52 @@ struct Product {
     kind: ProductKind,
 }
 
+#[derive(Debug)]
+struct Order {
+    id: Uuid,
+    customer_id: Uuid,
+    product_id: Uuid,
+    quantity: i64,
+    created_at: DateTime<Utc>,
+}
+
 #[tokio::main]
 async fn main() -> Result<(), sqlx::Error> {
     let conn = PgPool::connect(DB_URL).await?;
 
-    // let result = sqlx::query_as!(User, "SELECT * FROM users")
-    //     .fetch_all(&conn)
-    //     .await?;
+    let user = sqlx::query_as!(
+        User,
+        r#"
+            SELECT
+                *
+            FROM users
+        "#
+    )
+    .fetch_one(&conn)
+    .await?;
 
-    // println!("{:#?}", result);
+    println!("user: {:#?}", user);
 
-    let result = sqlx::query_as!(
+    let products = sqlx::query_as!(
         Product,
         r#"
             SELECT
-                id,
-                name,
-                price,
-                description,
-                kind as "kind: ProductKind"
-            FROM products
-        "#
+                p.id,
+                p.name,
+                p.price,
+                p.description,
+                p.kind as "kind: ProductKind"
+            FROM products p
+            JOIN orders o
+            ON o.product_id = p.id
+            WHERE o.customer_id = $1
+        "#,
+        user.id
     )
     .fetch_all(&conn)
     .await?;
 
-    println!("{:#?}", result);
+    println!("{:#?}", products);
 
     Ok(())
 }
